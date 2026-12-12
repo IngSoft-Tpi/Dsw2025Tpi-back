@@ -17,6 +17,20 @@ namespace ECommerce.IntegrationTests;
 
 public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
+    private readonly string _environmentName;
+
+    public CustomWebApplicationFactory() : this("Testing")
+    {
+    }
+
+    private CustomWebApplicationFactory(string environmentName)
+    {
+        _environmentName = environmentName;
+    }
+
+    internal static CustomWebApplicationFactory CreateForEnvironment(string environmentName) =>
+        new(environmentName);
+
     private readonly DbConnection _keepAliveConnection = new SqliteConnection(
         $"Data Source=ECommerceTests-{Guid.NewGuid():N};Mode=Memory;Cache=Shared;Pooling=False");
 
@@ -40,7 +54,7 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(_environmentName);
         builder.UseSetting("JwtConfig:Issuer", "integration-tests");
         builder.UseSetting("JwtConfig:Audience", "integration-tests");
         builder.UseSetting("JwtConfig:Key", "integration-tests-only-signing-key-32-bytes");
